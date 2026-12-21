@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import { DataSource, DataSourceOptions } from 'typeorm';
 import { AppController } from './app.controller';
 import { HealthController } from './health/health.controller';
 
 @Module({
   imports: [
     TypeOrmModule.forRootAsync({
-      useFactory: async () => ({
+      useFactory: async (): Promise<DataSourceOptions> => ({
         type: 'postgres',
         host: process.env.DB_HOST,
         port: parseInt(process.env.DB_PORT ?? '5432', 10),
@@ -19,8 +19,8 @@ import { HealthController } from './health/health.controller';
         synchronize: false,
         logging: process.env.DB_LOGGING === 'true',
       }),
-      dataSourceFactory: async (options) => {
-        const dataSource = await new DataSource(options).initialize();
+      dataSourceFactory: async (options: DataSourceOptions | undefined) => {
+        const dataSource = await new DataSource(options ?? {} as DataSourceOptions).initialize();
         return dataSource;
       },
     }),

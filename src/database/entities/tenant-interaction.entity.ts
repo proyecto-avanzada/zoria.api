@@ -4,6 +4,8 @@ import {
   Column,
   ManyToOne,
   Index,
+  CreateDateColumn,
+  UpdateDateColumn,
 } from 'typeorm';
 import { Tenant } from './tenant.entity';
 import { Plan } from './plan.entity';
