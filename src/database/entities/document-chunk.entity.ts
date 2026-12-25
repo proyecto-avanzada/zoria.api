@@ -7,10 +7,10 @@ import {
   UpdateDateColumn,
   Index,
 } from 'typeorm';
-import { KnowledgeSource } from './knowledge-source.entity';
+import { KnowledgeSource } from '@/database/entities/knowledge-source.entity';
 
 @Entity('document_chunks')
-@Index(['sourceId', 'chunkIndex'], { unique: true })
+@Index(['source', 'chunkIndex'], { unique: true })
 export class DocumentChunk {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -24,7 +24,7 @@ export class DocumentChunk {
   @Column({ type: 'text' })
   content: string;
 
-  @Column({ type: 'vector', nullable: true })
+  @Column({ type: 'vector', length: 768, nullable: true })
   embedding?: number[];
 
   @CreateDateColumn()

@@ -7,11 +7,11 @@ import {
   UpdateDateColumn,
   Index,
 } from 'typeorm';
-import { Tenant } from './tenant.entity';
+import { Tenant } from '@/database/entities/tenant.entity';
 
 @Entity('email_verifications')
 @Index(['token'], { unique: true })
-@Index(['email'], { unique: true })
+@Index('email_verifications_email', ['email'])
 export class EmailVerification {
   @PrimaryGeneratedColumn('uuid')
   id: string;

@@ -7,7 +7,7 @@ import {
 } from 'typeorm';
 
 @Entity('audit_logs')
-@Index(['tenantId', 'createdAt'])
+@Index('audit_logs_tenant_created_at', ['tenantId', 'createdAt'])
 export class AuditLog {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -28,7 +28,7 @@ export class AuditLog {
   entityId?: string;
 
   @Column({ type: 'jsonb', nullable: true })
-  metadata?: any;
+  metadata?: unknown;
 
   @Column({ type: 'varchar', length: 100, nullable: true })
   ipAddress?: string;

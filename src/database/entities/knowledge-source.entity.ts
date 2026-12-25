@@ -7,10 +7,10 @@ import {
   UpdateDateColumn,
   Index,
 } from 'typeorm';
-import { Tenant } from './tenant.entity';
+import { Tenant } from '@/database/entities/tenant.entity';
 
 @Entity('knowledge_sources')
-@Index(['tenantId', 'sourceHash'], { unique: true })
+@Index(['tenant', 'sourceHash'], { unique: true })
 export class KnowledgeSource {
   @PrimaryGeneratedColumn('uuid')
   id: string;

@@ -7,10 +7,10 @@ import {
   UpdateDateColumn,
   Index,
 } from 'typeorm';
-import { Tenant } from './tenant.entity';
+import { Tenant } from '@/database/entities/tenant.entity';
 
 @Entity('chat_sessions')
-@Index(['tenantId', 'sessionId'], { unique: true })
+@Index(['tenant', 'sessionId'], { unique: true })
 export class ChatSession {
   @PrimaryGeneratedColumn('uuid')
   id: string;

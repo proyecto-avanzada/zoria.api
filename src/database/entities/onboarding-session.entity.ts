@@ -6,7 +6,7 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Tenant } from './tenant.entity';
+import { Tenant } from '@/database/entities/tenant.entity';
 
 @Entity('onboarding_sessions')
 export class OnboardingSession {
@@ -17,7 +17,7 @@ export class OnboardingSession {
   tenant: Tenant;
 
   @Column({ type: 'jsonb', nullable: true })
-  interviewData?: any;
+  interviewData?: unknown;
 
   @Column({ type: 'text', nullable: true })
   summary?: string;

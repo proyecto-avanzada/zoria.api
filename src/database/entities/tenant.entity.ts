@@ -7,7 +7,7 @@ import {
   OneToMany,
   Index,
 } from 'typeorm';
-import { User } from './user.entity';
+import { User } from '@/database/entities/user.entity';
 
 @Entity('tenants')
 @Index(['taxId'], { unique: true })
@@ -37,19 +37,10 @@ export class Tenant {
   @Column({ type: 'varchar', length: 200, nullable: true })
   website?: string;
 
-  @Column({ type: 'varchar', length: 50, default: 'trial' })
-  subscriptionStatus: string;
-
-  @Column({ type: 'timestamp with time zone', nullable: true })
-  trialEndsAt?: Date;
-
-  @Column({ type: 'timestamp with time zone', nullable: true })
-  graceDeleteAt?: Date;
-
   @Column({ type: 'varchar', length: 20, default: 'platform' })
   aiKeyMode: string;
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ type: 'text', nullable: true, select: false })
   encryptedAiApiKey?: string;
 
   @Column({ type: 'boolean', default: false })

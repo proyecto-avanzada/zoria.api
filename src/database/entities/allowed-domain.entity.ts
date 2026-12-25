@@ -7,10 +7,10 @@ import {
   UpdateDateColumn,
   Index,
 } from 'typeorm';
-import { Tenant } from './tenant.entity';
+import { Tenant } from '@/database/entities/tenant.entity';
 
 @Entity('allowed_domains')
-@Index(['tenantId', 'domain'], { unique: true })
+@Index(['tenant', 'domain'], { unique: true })
 export class AllowedDomain {
   @PrimaryGeneratedColumn('uuid')
   id: string;

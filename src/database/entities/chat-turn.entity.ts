@@ -4,10 +4,9 @@ import {
   Column,
   ManyToOne,
   CreateDateColumn,
-  UpdateDateColumn,
   Index,
 } from 'typeorm';
-import { ChatSession } from './chat-session.entity';
+import { ChatSession } from '@/database/entities/chat-session.entity';
 
 @Entity('chat_turns')
 @Index(['clientMessageId'], { unique: true })
