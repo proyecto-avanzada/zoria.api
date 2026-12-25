@@ -4,24 +4,37 @@ Manual operativo oficial para trabajar en **`zoria.api`** (Backend — Nest.js +
 
 ---
 
-## 0. Contexto del proyecto Zoria (ERS v0.5)
+## Documentación del backend
+
+- [Índice de documentación](docs/README.md) · [Instalación y entorno](docs/06-DESARROLLO-LOCAL.md) · [Pruebas](docs/07-PRUEBAS.md)
+- [Arquitectura](docs/03-ARQUITECTURA-Y-LOGICA.md) · [Contratos HTTP](docs/04-CONTRATOS-API.md) · [Base de datos y diferencias entre migraciones](docs/05-BASE-DE-DATOS.md)
+- [Historias de usuario del backend](docs/historias-de-usuario/README.md) · [Plantilla para nuevas historias](docs/historias-de-usuario/PLANTILLA.md)
+- [Orquestación de agentes en Codex](docs/agentes/ORQUESTACION.md) · [Roles y responsabilidades](docs/agentes/RESPONSABILIDADES.md)
+
+## 0. Contexto del proyecto Zoria (ERS v0.6 revisada)
 
 **Zoria** es una plataforma multi-tenant que provee a las empresas una **representante virtual inteligente** (avatar completo en pantalla + chat con RAG) conectada a una base de conocimiento validada por IA y una API unificada (`zoria.api`) que orquesta la web (`zoria.web`) y el servicio de IA (`zoria.ai`).
 
 - **Alcance Fase 1 (MVP actual):**
-  - **Tres superficies separadas en `zoria.web` (React + Vite):** Panel administrativo privado (`/admin/*`), página pública dedicada (`/z/:slug`) con avatar completo en pantalla, y widget embebible aislado (`iframe` vía `/embed.js` hacia `/widget/:widgetKey`).
-  - **Onboarding guiado por IA (`RF-10`):** Entrevista corporativa inicial (info general, misión, visión, quiénes son, equipo/roles y operación).
-  - **Avatar híbrido (`RF-02`, `RF-11`):** Subir avatar propio, elegir plantilla animada sugerida por IA o generar imagen 2D con Gemini, con 3 estados (`espera` → `procesando` → `respondiendo`).
+  - **Superficies de `zoria.web` (React + Vite).** Formulario público, bandeja privada de ZORIA, panel administrativo privado (`/admin/*`), página pública dedicada (`/z/:slug`) con avatar completo en pantalla, y widget embebible aislado (`iframe` vía `/embed.js` hacia `/widget/:widgetKey`).
+  - **Onboarding guiado por IA (`RF-09`):** Entrevista corporativa inicial (info general, misión, visión, quiénes son, equipo/roles y operación).
+  - **Avatar híbrido (`RF-02`, `RF-10`):** Subir avatar propio, elegir plantilla animada sugerida por IA o generar imagen 2D con Gemini, con 3 estados (`espera` → `procesando` → `respondiendo`).
   - **Validación y aprobación automática por IA (`RF-04`, `RN-03`):** PDFs (`<= 10 MB`, texto seleccionable sin OCR), texto plano, FAQs y consolidado de onboarding evaluados por `zoria.ai` (`approved` o `rejected` con motivo explícito; eliminación/desactivación por el admin).
   - **Motor RAG estricto + Anti-abuso (`RF-01`, `RF-03`, `RN-01`, `RN-02`, `RN-06`):** Responde solo sobre la empresa con fuentes `approved`, **1 consulta por vez** por sesión, *rate limiting* y abstención obligatoria mostrando **canales de contacto configurados**.
   - **Roles, branding y multi-tenancy (`RF-05`, `RF-06`, `RN-04`, `RN-05`, `RNF-03`):** 1 `company_admin` por empresa + `super_admin` de plataforma, aislamiento estricto por `tenant_id` en BD e índices vectoriales, e idempotencia en operaciones críticas (`Idempotency-Key`).
-- **Fase 2 (planificado, fuera del MVP inicial):** App móvil en modo presentación/quiosco (`RF-09`) e interacción por voz STT/TTS + *lip-sync* avanzado (`RF-07`).
-- **Fuera de alcance:** Diapositivas/fichas visuales en app móvil, canales de terceros (WhatsApp, redes sociales), pasarelas de pago, integraciones nativas CRM/ERP y OCR en Fase 1.
+  - **Solicitud y alta manual (`RF-06`, `RF-11`, `RN-07`)**. La empresa envía un formulario. El equipo ZORIA lo recibe en una bandeja privada, contacta y se reúne con la empresa. Solo tras su aceptación un `super_admin` crea la empresa y habilita el acceso de su `company_admin`.
+  - **Configuración y publicación (`RF-12`, `RN-08`)**. Se mantienen las interacciones, la voz y BYOK opcional. Publicar exige una empresa no suspendida, un contacto y una fuente aprobada. El widget requiere un origen autorizado.
+- **Fase 2 (`RF-07`)**. App móvil en modo presentación y *lip-sync* biomecánico avanzado.
+- **Fuera de alcance en Fase 1**. Diapositivas o fichas en app móvil, canales de terceros (WhatsApp, redes sociales), integraciones nativas CRM/ERP y OCR.
+
+### Desarrollo local de `zoria.api`
+
+Con Node.js 22.13+ y npm, ejecuta `npm ci`, `npm run lint` y `npm test`. Para configurar PostgreSQL y arrancar Nest, sigue la [guía de desarrollo local](docs/06-DESARROLLO-LOCAL.md). Antes de aplicar migraciones, consulta las [diferencias entre TypeORM y el SQL de Supabase](docs/05-BASE-DE-DATOS.md).
 
 ---
 
 ## Tabla de contenidos
-0. [Contexto del proyecto Zoria (ERS v0.5)](#0-contexto-del-proyecto-zoria-ers-v05)
+0. [Contexto del proyecto Zoria (ERS v0.6 revisada)](#0-contexto-del-proyecto-zoria-ers-v06-revisada)
 1. [Reglas de oro del equipo](#1-reglas-de-oro-del-equipo)
 2. [Manejo del tablero (`zoria-scrum`) y orden para agregar tareas](#2-manejo-del-tablero-zoria-scrum-y-orden-para-agregar-tareas)
 3. [Estrategia de ramas](#3-estrategia-de-ramas)
@@ -64,7 +77,7 @@ Trabajamos con **un solo tablero** (`zoria-scrum` en GitHub Projects) para los t
 ### 2.1 Orden correcto para crear y agregar tareas nuevas
 Sigue este orden cada vez que vayas a registrar una tarea o bug en **`zoria-scrum`**:
 
-1. **Identifica el origen en la ERS v0.5:** Ubica el requisito (`RF-01`..`RF-11`) o regla (`RN-01`..`RN-06`) de Fase 1 (MVP) al que aporta la tarea.
+1. **Identifica el origen en la ERS v0.6 revisada:** Ubica el requisito (`RF-01`..`RF-12`) o regla (`RN-01`..`RN-08`) de Fase 1 (MVP) al que aporta la tarea.
 2. **Elige el repositorio correcto:**
    - Endpoints REST, BD/Supabase, auth JWT, CORS, idempotencias, métricas, orquestación → **`zoria.api`**.
    - Vistas **React + Vite**, chat UI, avatar completo, panel admin, widget `/embed.js` + `iframe` → **`zoria.web`**.
@@ -172,7 +185,7 @@ git checkout -b feat/zr-12-chat-rag-empresa
   - Valida y aprueba/rechaza fuentes automáticamente (detectando PDFs escaneados sin texto e intentos de *prompt injection*, `RN-03`), fija `output_dimensionality = 768` en embeddings y aplica *scope guard* + abstención estricta en RAG (`RN-01`, `RN-02`).
 - **En `zoria.web` (React + Vite):**
   - Diseño **responsive** (móvil y escritorio) compatible con las últimas 2 versiones estables de Chrome, Edge, Firefox y Safari (`RNF-04`).
-  - Mantén las 3 superficies totalmente separadas (`/admin/*`, `/z/:slug`, `/widget/:widgetKey`), renderiza el avatar completo con estados (`espera`, `procesando`, `respondiendo`), deshabilita envíos paralelos hasta recibir respuesta (`RN-06`) y compila `/embed.js` ligero para `iframe` aislado (`RF-08`).
+  - Separa el formulario público, la bandeja de plataforma y las superficies `/admin/*`, `/z/:slug`, `/widget/:widgetKey`. Renderiza el avatar completo con estados (`espera`, `procesando`, `respondiendo`), deshabilita envíos paralelos hasta recibir respuesta (`RN-06`) y compila `/embed.js` ligero para `iframe` aislado (`RF-08`).
 
 ### Paso 4: Guardar tus avances con commits atómicos
 ```bash
@@ -295,7 +308,7 @@ Cuando las funcionalidades del sprint o bloque estén completas y validadas en *
 ## 7. Coordinación Backend (`zoria.api`) ↔ IA (`zoria.ai`) ↔ Frontend (`zoria.web`)
 
 Para avanzar en paralelo sin bloquear a otros frentes:
-1. **Contrato de API primero:** Antes de programar una funcionalidad entre servicios, revisen `docs/04-CONTRATOS-API.md` y acuerden cualquier ajuste en los comentarios del Issue:
+1. **Contrato de API primero:** Antes de programar una funcionalidad entre servicios, revisen los [contratos de API](docs/04-CONTRATOS-API.md) y acuerden cualquier ajuste en los comentarios del Issue:
    - Método HTTP y ruta (ej. `POST /api/public/chat/query` o `POST /internal/knowledge/validate-and-index`)
    - JSON de entrada (`body` / `params` / `query`) y headers requeridos (`Authorization`, `X-Internal-Key`, `X-Widget-Session`, `Idempotency-Key`)
    - JSON de respuesta exitosa (`200`/`201`) y errores (`400`/`401`/`403`/`404`/`409`/`422`/`429`)
