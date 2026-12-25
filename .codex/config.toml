@@ -1,0 +1,4 @@
+# El hilo principal coordina hasta tres especialistas simultáneos.
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 3
